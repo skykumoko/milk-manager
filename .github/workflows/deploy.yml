@@ -1,45 +1,22 @@
-name: Auto Deploy Milk Manager
-
+name: Deploy to GitHub Pages
 on:
   push:
-    branches: [ "main" ]
-  workflow_dispatch:
-
+    branches: ["main"]
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
-
 jobs:
-  build-and-deploy:
+  build-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: 18.x
-
-    - name: Inject Gist Token
-      env:
-        GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
-      run: |
-        if [ -f "script.js" ]; then
-          sed -i "s|window.__GIST_TOKEN__ = ''|window.__GIST_TOKEN__ = '$GIST_TOKEN'|g" script.js
-        else
-          echo "##[error] script.js 文件不存在"
-          exit 1
-        fi
-
-    - name: Deploy to GitHub Pages
-      uses: peaceiris/actions-gh-pages@v3
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./
-        keep_files: true
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: "./"
+      - id: deployment
+        uses: actions/deploy-pages@v4
