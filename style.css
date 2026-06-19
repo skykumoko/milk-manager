@@ -1,0 +1,136 @@
+/* file: style.css */
+/* 精简优化版样式 */
+body {
+    background: #FFF9FB;
+    font-family: 'Microsoft YaHei', sans-serif;
+    margin: 0;
+    padding: 20px;
+}
+
+#milkManager {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.title-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.title-box h1 {
+    color: #FF69B4;
+    margin: 0;
+    font-size: 2em;
+}
+
+.control-section {
+    background: #FFF0F5;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+.btn-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.group-label {
+    color: #FF69B4;
+    font-weight: bold;
+    min-width: 60px;
+}
+
+.action-btn {
+    padding: 10px 20px !important;
+    border: none !important;
+    border-radius: 20px !important;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.add-btn {
+    background: #FFB6C1 !important;
+    color: #8B0000;
+}
+
+.remove-btn {
+    background: #D8BFD8 !important;
+    color: #4B0082;
+}
+
+.action-btn:hover {
+    transform: scale(1.05);
+}
+
+.undo-btn {
+    background: #E6E6FA !important;
+    margin-top: 12px !important;
+    padding: 8px 16px !important;
+    border: 1px solid #9370DB !important;
+    border-radius: 18px !important;
+}
+
+.milk-visual {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px;
+    background: white;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+.milk-item {
+    font-size: 24px;
+    animation: appear 0.3s;
+}
+
+.history {
+    background: white;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+.record-item {
+    padding: 8px;
+    margin: 5px 0;
+    border-left: 3px solid;
+    background: #FFF8F8;
+}
+
+.warning {
+    color: #FF4500;
+    font-weight: bold;
+}
+
+.error-box {
+    padding: 1.5rem;
+    background: #ffe6e6;
+    border: 2px solid #ff4444;
+    border-radius: 8px;
+    text-align: center;
+    color: #cc0000;
+}
+
+@keyframes appear {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+}
+
+@media (max-width: 480px) {
+    .action-btn {
+        padding: 8px 15px !important;
+        font-size: 14px;
+    }
+    
+    .group-label {
+        min-width: 50px;
+    }
+}
