@@ -17,6 +17,6 @@
 
 ### 修复图标溢出时左右内边距不对称（小克-硅谷）
 
-- 第一轮修复：`.milk-item` 缺少 `min-width: 0`，导致字号缩小后浏览器仍按内容最小宽度撑开网格列，超出部分被容器 `overflow:hidden` 从右侧裁掉。桌面浏览器测试对称，但手机端（Edge for iOS，底层用 iOS WebKit 渲染引擎）实测依然不对称
-- 真正原因：iOS WebKit 的 `text-size-adjust` 自动放大机制会把 JS 算出的极小字号（约11.6px）顶回接近原始大小，导致图标比预期大很多，右侧放不下、被裁切。这个行为存在于所有 iOS 浏览器（Safari、Edge、Chrome for iOS 等），因为 Apple 强制要求 iOS 上所有浏览器使用 WebKit 内核
+- 第一轮修复：`.milk-item` 缺少 `min-width: 0`，导致字号缩小后浏览器仍按内容最小宽度撑开网格列，超出部分被容器 `overflow:hidden` 从右侧裁掉。桌面浏览器测试对称，但安卓手机（Edge for Android，Chromium 内核）实测依然不对称
+- 真正原因：Chromium 内核的字体自动放大机制（Text Autosizer / 字体膨胀，为移动端小字号可读性设计）把 JS 算出的极小字号（约11.6px）顶回接近原始大小，导致图标比预期大很多，右侧放不下、被裁切
 - 加 `text-size-adjust: 100%` 禁用该自动放大行为，问题解决
