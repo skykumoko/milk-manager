@@ -101,6 +101,8 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    min-width: 0;
+    overflow: hidden;
     font-size: var(--item-font, 26px);
     line-height: 1;
     animation: appear 0.3s ease;
