@@ -15,6 +15,11 @@
     box-sizing: border-box;
 }
 
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
 body {
     background: linear-gradient(180deg, var(--pink-bg) 0%, #fdf6ff 100%);
     font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
