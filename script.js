@@ -8,10 +8,15 @@ const MilkManager = (() => {
             display: '#milkDisplay',
             history: '#historyLog',
             undoBtn: '#undoBtn',
+            resetBtn: '#resetBtn',
             customInput: '#customAmount'
         },
         storageKey: 'milkData_v3',
-        progressScale: 16
+        progressScale: 16,
+        visualRows: 2,
+        baseFontSize: 26,
+        minFontSize: 11,
+        gridGap: 8
     };
 
     let state = {
@@ -20,6 +25,7 @@ const MilkManager = (() => {
     };
 
     const dom = {};
+    let baseItemSize = null;
 
     const init = () => {
         try {
@@ -29,7 +35,11 @@ const MilkManager = (() => {
             dom.display = document.querySelector(config.elements.display);
             dom.history = document.querySelector(config.elements.history);
             dom.undoBtn = document.querySelector(config.elements.undoBtn);
+            dom.resetBtn = document.querySelector(config.elements.resetBtn);
             dom.customInput = document.querySelector(config.elements.customInput);
+
+            baseItemSize = measureBaseItemSize();
+            dom.display.style.height = `${baseItemSize.height * config.visualRows + config.gridGap * (config.visualRows - 1)}px`;
 
             loadData();
             bindEvents();
@@ -78,6 +88,8 @@ const MilkManager = (() => {
                 handleCustomAdd();
             } else if (btn.id === 'undoBtn') {
                 undoAction();
+            } else if (btn.id === 'resetBtn') {
+                handleReset();
             }
         });
 
@@ -87,6 +99,47 @@ const MilkManager = (() => {
                 handleCustomAdd();
             }
         });
+
+        window.addEventListener('resize', layoutMilkVisual);
+    };
+
+    const measureBaseItemSize = () => {
+        const probe = document.createElement('div');
+        probe.className = 'milk-item';
+        probe.style.position = 'absolute';
+        probe.style.visibility = 'hidden';
+        probe.style.fontSize = `${config.baseFontSize}px`;
+        probe.textContent = '🥛';
+        document.body.appendChild(probe);
+        const size = { width: probe.offsetWidth, height: probe.offsetHeight };
+        document.body.removeChild(probe);
+        return size;
+    };
+
+    const layoutMilkVisual = () => {
+        const styles = getComputedStyle(dom.display);
+        const paddingX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+        const innerWidth = dom.display.clientWidth - paddingX;
+        const colsAtBase = Math.max(1, Math.floor((innerWidth + config.gridGap) / (baseItemSize.width + config.gridGap)));
+
+        const count = state.stock.length;
+        let cols = colsAtBase;
+        let fontSize = config.baseFontSize;
+
+        if (count > colsAtBase * config.visualRows) {
+            cols = Math.ceil(count / config.visualRows);
+            fontSize = Math.max(config.minFontSize, config.baseFontSize * (colsAtBase / cols));
+        }
+
+        dom.display.style.setProperty('--cols', cols);
+        dom.display.style.setProperty('--item-font', `${fontSize}px`);
+    };
+
+    const handleReset = () => {
+        const confirmed = confirm('确定要清空所有数据吗？记录和库存都会归零，此操作无法撤销。');
+        if (!confirmed) return;
+        state = { stock: [], history: [] };
+        saveAndRender();
     };
 
     const handleCustomAdd = () => {
@@ -159,7 +212,8 @@ const MilkManager = (() => {
         const percent = Math.min(100, Math.round((state.stock.length / config.progressScale) * 100));
         dom.progress.style.width = `${percent}%`;
 
-        // 更新牛奶图标
+        // 更新牛奶图标（固定2行高度，超出时自动缩小）
+        layoutMilkVisual();
         dom.display.innerHTML = state.stock.map(() =>
             '<div class="milk-item">🥛</div>'
         ).join('');

@@ -83,19 +83,26 @@ body {
 }
 
 .milk-visual {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 8), 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: start;
     gap: 8px;
     padding: 16px;
     background: white;
     border-radius: 16px;
     margin: 0 0 14px;
     box-shadow: var(--card-shadow);
-    min-height: 30px;
+    overflow: hidden;
+    box-sizing: content-box;
 }
 
 .milk-item {
-    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--item-font, 26px);
+    line-height: 1;
     animation: appear 0.3s ease;
 }
 
@@ -263,6 +270,25 @@ body {
     text-align: center;
     color: #b8a8b2;
     padding: 8px 0;
+}
+
+.reset-btn {
+    display: block;
+    width: 100%;
+    background: transparent;
+    margin: 20px 0 0;
+    padding: 8px 16px;
+    border: 1px solid #d8c8d0;
+    border-radius: 18px;
+    color: #a89098;
+    font-size: 0.85em;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.reset-btn:hover {
+    color: #cc0000;
+    border-color: #cc0000;
 }
 
 .error-box {
