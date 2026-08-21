@@ -17,29 +17,12 @@
             <span class="deco">🌸</span>
         </div>
 
-        <!-- 操作区 -->
-        <div class="control-section">
-            <!-- 补货 -->
-            <div class="btn-group">
-                <span class="group-label">➕ 补货</span>
-                <button class="action-btn add-btn" data-amount="12">🛒 12包</button>
-                <button class="action-btn add-btn" data-amount="16">🚚 16包</button>
-            </div>
-
-            <!-- 消耗 -->
-            <div class="btn-group">
-                <span class="group-label">➖ 消耗</span>
-                <button class="action-btn remove-btn" data-amount="1">🥛 1包</button>
-                <button class="action-btn remove-btn" data-amount="2">🥛 2包</button>
-            </div>
-
-            <!-- 撤销 -->
-            <button class="undo-btn" id="undoBtn">⏪ 撤销</button>
-        </div>
-
         <!-- 统计 -->
         <div class="stats">
             <div class="milk-count" id="milkCounter">🥛 当前余量：3包</div>
+            <div class="progress-track">
+                <div class="progress-fill" id="milkProgress"></div>
+            </div>
         </div>
 
         <!-- 牛奶图标 -->
@@ -47,6 +30,38 @@
             <div class="milk-item">🥛</div>
             <div class="milk-item">🥛</div>
             <div class="milk-item">🥛</div>
+        </div>
+
+        <!-- 操作区 -->
+        <div class="control-section">
+            <!-- 补货 -->
+            <div class="btn-row">
+                <span class="group-label">➕ 补货</span>
+                <div class="btn-group">
+                    <button class="action-btn add-btn" data-amount="10">🛒 10包</button>
+                    <button class="action-btn add-btn" data-amount="12">🛒 12包</button>
+                    <button class="action-btn add-btn" data-amount="16">🚚 16包</button>
+                </div>
+            </div>
+            <div class="btn-row">
+                <span class="group-label">✏️ 自定义</span>
+                <div class="custom-input-group">
+                    <input type="number" id="customAmount" min="1" max="99" inputmode="numeric" placeholder="数量">
+                    <button class="action-btn custom-btn" id="customAddBtn">确定补货</button>
+                </div>
+            </div>
+
+            <!-- 消耗 -->
+            <div class="btn-row">
+                <span class="group-label">➖ 消耗</span>
+                <div class="btn-group">
+                    <button class="action-btn remove-btn" data-amount="1">🥛 1包</button>
+                    <button class="action-btn remove-btn" data-amount="2">🥛 2包</button>
+                </div>
+            </div>
+
+            <!-- 撤销 -->
+            <button class="undo-btn" id="undoBtn">⏪ 撤销上一步</button>
         </div>
 
         <!-- 操作记录 -->

@@ -4,11 +4,14 @@ const MilkManager = (() => {
         containerId: '#milkManager',
         elements: {
             counter: '#milkCounter',
+            progress: '#milkProgress',
             display: '#milkDisplay',
             history: '#historyLog',
-            undoBtn: '#undoBtn'
+            undoBtn: '#undoBtn',
+            customInput: '#customAmount'
         },
-        storageKey: 'milkData_v3'
+        storageKey: 'milkData_v3',
+        progressScale: 16
     };
 
     let state = {
@@ -19,15 +22,14 @@ const MilkManager = (() => {
     const dom = {};
 
     const init = () => {
-        console.log('🚀 系统启动...');
-        
         try {
-            // 缓存DOM元素
             dom.container = document.querySelector(config.containerId);
             dom.counter = document.querySelector(config.elements.counter);
+            dom.progress = document.querySelector(config.elements.progress);
             dom.display = document.querySelector(config.elements.display);
             dom.history = document.querySelector(config.elements.history);
             dom.undoBtn = document.querySelector(config.elements.undoBtn);
+            dom.customInput = document.querySelector(config.elements.customInput);
 
             loadData();
             bindEvents();
@@ -55,7 +57,7 @@ const MilkManager = (() => {
     };
 
     const resetStock = () => Array(3).fill('🥛');
-    
+
     const resetSystem = () => {
         state = {
             stock: resetStock(),
@@ -69,13 +71,33 @@ const MilkManager = (() => {
             if (!btn) return;
 
             if (btn.classList.contains('add-btn')) {
-                handleAdd(parseInt(btn.dataset.amount));
+                handleAdd(parseInt(btn.dataset.amount, 10));
             } else if (btn.classList.contains('remove-btn')) {
-                handleDrink(parseInt(btn.dataset.amount));
+                handleDrink(parseInt(btn.dataset.amount, 10));
+            } else if (btn.id === 'customAddBtn') {
+                handleCustomAdd();
             } else if (btn.id === 'undoBtn') {
                 undoAction();
             }
         });
+
+        dom.customInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleCustomAdd();
+            }
+        });
+    };
+
+    const handleCustomAdd = () => {
+        const amount = parseInt(dom.customInput.value, 10);
+        if (!Number.isInteger(amount) || amount <= 0 || amount > 99) {
+            dom.customInput.classList.add('input-error');
+            setTimeout(() => dom.customInput.classList.remove('input-error'), 300);
+            return;
+        }
+        handleAdd(amount);
+        dom.customInput.value = '';
     };
 
     const handleAdd = (amount) => {
@@ -110,7 +132,7 @@ const MilkManager = (() => {
         state.history.push({
             type,
             amount,
-            time: new Date().toLocaleString('zh-CN', { 
+            time: new Date().toLocaleString('zh-CN', {
                 hour12: false,
                 year: 'numeric',
                 month: '2-digit',
@@ -133,13 +155,17 @@ const MilkManager = (() => {
             state.stock.length <= 3 ? '<span class="warning">（该补货了！）</span>' : ''
         }`;
 
+        // 更新进度条
+        const percent = Math.min(100, Math.round((state.stock.length / config.progressScale) * 100));
+        dom.progress.style.width = `${percent}%`;
+
         // 更新牛奶图标
-        dom.display.innerHTML = state.stock.map(() => 
+        dom.display.innerHTML = state.stock.map(() =>
             '<div class="milk-item">🥛</div>'
         ).join('');
 
-        // 更新历史记录（修改了这部分）
-        const recentHistory = state.history.slice(-5).reverse(); // 添加.reverse()反转数组
+        // 更新历史记录
+        const recentHistory = state.history.slice(-5).reverse();
         dom.history.innerHTML = `
             <div class="history-title">📋 操作记录（最近5条）</div>
             ${recentHistory.map(record => `
