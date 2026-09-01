@@ -9,7 +9,14 @@ const MilkManager = (() => {
             history: '#historyLog',
             undoBtn: '#undoBtn',
             resetBtn: '#resetBtn',
-            customInput: '#customAmount'
+            customInput: '#customAmount',
+            manualBtn: '#manualBtn',
+            manualPanel: '#manualPanel',
+            manualDate: '#manualDate',
+            manualTime: '#manualTime',
+            manualAmount: '#manualAmount',
+            manualConfirmBtn: '#manualConfirmBtn',
+            manualCancelBtn: '#manualCancelBtn'
         },
         storageKey: 'milkData_v3',
         progressScale: 16,
@@ -37,6 +44,13 @@ const MilkManager = (() => {
             dom.undoBtn = document.querySelector(config.elements.undoBtn);
             dom.resetBtn = document.querySelector(config.elements.resetBtn);
             dom.customInput = document.querySelector(config.elements.customInput);
+            dom.manualBtn = document.querySelector(config.elements.manualBtn);
+            dom.manualPanel = document.querySelector(config.elements.manualPanel);
+            dom.manualDate = document.querySelector(config.elements.manualDate);
+            dom.manualTime = document.querySelector(config.elements.manualTime);
+            dom.manualAmount = document.querySelector(config.elements.manualAmount);
+            dom.manualConfirmBtn = document.querySelector(config.elements.manualConfirmBtn);
+            dom.manualCancelBtn = document.querySelector(config.elements.manualCancelBtn);
 
             baseItemSize = measureBaseItemSize();
             dom.display.style.height = `${baseItemSize.height * config.visualRows + config.gridGap * (config.visualRows - 1)}px`;
@@ -90,6 +104,15 @@ const MilkManager = (() => {
                 undoAction();
             } else if (btn.id === 'resetBtn') {
                 handleReset();
+            } else if (btn.id === 'manualBtn') {
+                toggleManualPanel();
+            } else if (btn.classList.contains('manual-type-btn')) {
+                dom.manualPanel.querySelectorAll('.manual-type-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            } else if (btn.id === 'manualConfirmBtn') {
+                handleManualRecord();
+            } else if (btn.id === 'manualCancelBtn') {
+                closeManualPanel();
             }
         });
 
@@ -178,6 +201,64 @@ const MilkManager = (() => {
         } else {
             state.stock.unshift(...Array(last.amount).fill('🥛'));
         }
+        saveAndRender();
+    };
+
+    const toggleManualPanel = () => {
+        const isOpen = dom.manualPanel.classList.toggle('open');
+        if (isOpen) {
+            const now = new Date();
+            dom.manualDate.value = now.toISOString().slice(0, 10);
+            dom.manualTime.value = now.toTimeString().slice(0, 5);
+            dom.manualAmount.value = '1';
+        }
+    };
+
+    const closeManualPanel = () => {
+        dom.manualPanel.classList.remove('open');
+    };
+
+    const handleManualRecord = () => {
+        const date = dom.manualDate.value;
+        const time = dom.manualTime.value;
+        const amount = parseInt(dom.manualAmount.value, 10);
+        const activeTypeBtn = dom.manualPanel.querySelector('.manual-type-btn.active');
+        const type = activeTypeBtn ? activeTypeBtn.dataset.type : 'drink';
+
+        if (!date || !time) {
+            alert('请选择日期和时间');
+            return;
+        }
+        if (!Number.isInteger(amount) || amount <= 0 || amount > 99) {
+            dom.manualAmount.classList.add('input-error');
+            setTimeout(() => dom.manualAmount.classList.remove('input-error'), 300);
+            return;
+        }
+
+        if (type === 'drink' && amount > state.stock.length) {
+            alert('🥛 库存不足！');
+            return;
+        }
+
+        if (type === 'add') {
+            state.stock.push(...Array(amount).fill('🥛'));
+        } else {
+            state.stock.splice(0, amount);
+        }
+
+        const dt = new Date(`${date}T${time}`);
+        const timeStr = dt.toLocaleString('zh-CN', {
+            hour12: false,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+
+        state.history.push({ type, amount, time: timeStr });
+        closeManualPanel();
         saveAndRender();
     };
 

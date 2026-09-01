@@ -226,6 +226,146 @@ body {
     cursor: not-allowed;
 }
 
+.manual-btn {
+    display: block;
+    width: 100%;
+    background: #fff0f5;
+    margin-top: 6px;
+    padding: 10px 16px;
+    border: 1px dashed var(--pink-strong);
+    border-radius: 18px;
+    color: var(--pink-strong);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.manual-btn:hover {
+    transform: translateY(-1px);
+    background: #ffe8f0;
+}
+
+.manual-panel {
+    display: none;
+    margin-top: 10px;
+    padding: 14px;
+    background: white;
+    border-radius: 14px;
+    border: 1px solid #e8c4d8;
+}
+
+.manual-panel.open {
+    display: block;
+    animation: appear 0.25s ease;
+}
+
+.manual-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+}
+
+.manual-label {
+    min-width: 40px;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: #6a5a64;
+}
+
+.manual-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #e8c4d8;
+    border-radius: 12px;
+    font-size: 0.92em;
+    background: #fdf6ff;
+    color: #4a3b47;
+}
+
+.manual-input:focus {
+    outline: none;
+    border-color: var(--purple-strong);
+    box-shadow: 0 0 0 3px rgba(147, 112, 219, 0.15);
+}
+
+.manual-amount {
+    max-width: 90px;
+    text-align: center;
+}
+
+.manual-type-group {
+    display: flex;
+    gap: 8px;
+}
+
+.manual-type-btn {
+    padding: 6px 14px;
+    border: 1px solid #e8c4d8;
+    border-radius: 16px;
+    background: white;
+    font-size: 0.88em;
+    font-weight: 600;
+    cursor: pointer;
+    color: #8a7a84;
+    transition: all 0.15s ease;
+}
+
+.manual-type-btn.active[data-type="drink"] {
+    background: var(--purple-soft);
+    color: var(--purple-text);
+    border-color: var(--purple-strong);
+}
+
+.manual-type-btn.active[data-type="add"] {
+    background: var(--pink-soft);
+    color: var(--pink-text);
+    border-color: var(--pink-strong);
+}
+
+.manual-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.manual-cancel-btn {
+    flex: 1;
+    padding: 9px 0;
+    border: 1px solid #d8c8d0;
+    border-radius: 16px;
+    background: white;
+    color: #a89098;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.manual-cancel-btn:hover {
+    border-color: #b8a8b0;
+    color: #8a7a84;
+}
+
+.manual-confirm-btn {
+    flex: 2;
+    padding: 9px 0;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--pink-strong), var(--purple-strong));
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.manual-confirm-btn:hover {
+    transform: translateY(-1px);
+}
+
+.manual-confirm-btn:active {
+    transform: scale(0.97);
+}
+
 .history {
     background: white;
     border-radius: 16px;
