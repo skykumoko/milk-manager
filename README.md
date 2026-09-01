@@ -10,6 +10,7 @@
 
 - 补货：10/12/16包快捷按钮 + 自定义数量输入
 - 消耗：1包/2包快捷按钮
+- 手动添加记录：补录忘记操作的历史记录（自选日期、时间、类型、数量）
 - 撤销上一步操作
 - 库存可视化（图标网格，固定2行高度，数量多时自动缩小图标，不撑高卡片；进度条按16包量程换算）
 - 操作记录（保留最近50条，显示最近5条）
@@ -22,4 +23,4 @@
 
 ## 部署
 
-`main` 分支推送后由 `.github/workflows/deploy.yml` 自动发布到 GitHub Pages。仓库本体是独立的 `skykumoko/milk-manager`；Working Hub 里的这份是工作副本，改完需要同步推送到那个仓库才会上线。
+`main` 分支推送后由 `.github/workflows/deploy.yml` 自动发布到 GitHub Pages。硅谷服务器上的本地克隆路径为 `/home/ubuntu/milk-manager-repo/`。
