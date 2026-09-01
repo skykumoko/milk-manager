@@ -204,15 +204,19 @@ body {
 }
 
 .undo-btn {
+    -webkit-appearance: none;
+    appearance: none;
     display: block;
     width: 100%;
     background: #e6e6fa;
-    margin-top: 6px;
-    padding: 10px 16px;
-    border: 1px solid var(--purple-strong);
+    margin-top: 8px;
+    padding: 11px 16px;
+    border: 1.5px solid var(--purple-strong);
     border-radius: 18px;
     color: var(--purple-text);
+    font-size: 0.95em;
     font-weight: 600;
+    font-family: inherit;
     cursor: pointer;
     transition: transform 0.15s ease, opacity 0.15s ease;
 }
