@@ -1,0 +1,18 @@
+{
+  "name": "milk-manager-api",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "MILK_SYNC_KEY": {
+        "description": "请用密码管理器生成并保存至少 32 位随机英文字母和数字，回到牛奶管家时用它连接数据库。"
+      }
+    }
+  }
+}

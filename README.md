@@ -1,6 +1,6 @@
 # milk-manager
 
-牛奶库存管理小工具，纯前端单页应用，部署在 GitHub Pages：https://skykumoko.github.io/milk-manager/
+牛奶库存管理小工具，支持独立数据库的单页应用，部署在 GitHub Pages：https://skykumoko.github.io/milk-manager/
 
 ## 用途
 
@@ -19,8 +19,25 @@
 
 ## 数据存储
 
-不接后端、不连数据库，所有数据存在浏览器 `localStorage`（key: `milkData_v3`）。仅朝云一人使用，换浏览器或清缓存会丢失记录，属于预期行为，不做额外备份方案。
+原网址保持不变。未连接数据库时，数据仍只在本机的 `milkData_v3` 里。请在有原始记录的浏览器中展开「同步与备份」，先点「导出备份」，把 JSON 文件另存到手机、电脑或个人网盘。备份不含同步密钥。
 
-## 部署
+### 用自己的 Cloudflare 账号开通数据库
 
-`main` 分支推送后由 `.github/workflows/deploy.yml` 自动发布到 GitHub Pages。硅谷服务器上的本地克隆路径为 `/home/ubuntu/milk-manager-repo/`。
+1. 用密码管理器生成至少 32 位随机英文字母和数字，作为专用的同步密钥。保存在浏览器之外，勿使用账号密码。
+2. [在 Cloudflare 部署牛奶管家后端](https://deploy.workers.cloudflare.com/?url=https://github.com/skykumoko/milk-manager/tree/main/backend)。登录自己的 Cloudflare 账号，按提示关联 GitHub 并创建独立的后端仓库。保留 D1 绑定名 `DB`，在 Secret `MILK_SYNC_KEY` 中填入上一步的密钥。部署命令用 `npm run deploy`，它会先在 D1 创建表，再发布 Worker。如果部署界面未提示密钥，请到该 Worker 的「设置 → 变量和机密」中添加同名的 Secret 并重新部署。
+3. 保存平台分配的 `https://….workers.dev` 地址。回到[牛奶管家](https://skykumoko.github.io/milk-manager/)的「同步与备份」，填写自己的地址和密钥，点「连接并同步」。仅在信任这台设备及该 GitHub Pages 域名下所有网页时勾选记住密钥，否则每次打开都需要重新输入。
+4. 首次连接空数据库时，核对弹出的库存和记录条数再确认上传。看到「已同步」后，可用无痕窗口打开同一网址，输入相同的地址和密钥核对库存。确认恢复成功之前不要清除原浏览器数据。
+
+### 恢复与保护记录
+
+- 清除浏览器数据或换设备后，重新输入相同的 Worker 地址和密钥。已有云端数据会自动读回。有不同的未同步记录时，会要求先选择保留哪一份。
+- 已连接时，库存改动自动同步。离线改动先存本机，网络恢复时重试。「未同步」时不要清理浏览器。断开连接不会删除数据库。
+- 重置和恢复备份也会同步到数据库。定期导出一份独立的 JSON，可防止误删同步到所有设备。恢复时选择「从备份恢复」并核对数量。
+- 密钥相当于库存的读写密码。不要在公开仓库、网址或聊天中填写。丢失时可在自己的 Cloudflare 控制台修改同名 Secret，保留原 D1 绑定，再到网页重新连接。
+- 任何方案都无法从已经清空且未备份的浏览器中找回历史数据。
+
+## 开发和发布
+
+前端由 `main` 分支的 GitHub Actions 发布到原 GitHub Pages 路径。硅谷服务器上的原克隆路径为 `/home/ubuntu/milk-manager-repo/`。Cloudflare 后端放在 `backend/`，单独部署。数据库、密钥和真实库存均不随前端发布。
+
+在 Node.js 22.13+ 环境下进入 `backend/`，运行 `npm ci` 和 `npm test`。本地联调时在该目录新建未跟踪的 `.dev.vars` 设置测试用 `MILK_SYNC_KEY`，执行 `npx wrangler d1 migrations apply DB --local` 和 `npx wrangler dev --local`。手动部署时需先将配置文件中的占位数据库 ID 换成自己创建的 D1 ID。接口只接受原 GitHub Pages 源的跨域浏览器请求，所有读写均验证密钥并按版本防止并发覆盖。

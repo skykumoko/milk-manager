@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>牛奶管家</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=4">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥛</text></svg>">
 </head>
 <body>
@@ -24,6 +24,33 @@
                 <div class="progress-fill" id="milkProgress"></div>
             </div>
         </div>
+
+        <details class="sync" id="sync">
+            <summary><span>同步与备份</span><span id="syncStatus" role="status">仅保存在本机</span></summary>
+            <div class="sync-tools">
+                <button type="button" id="exportData">导出备份</button>
+                <button type="button" id="importData">从备份恢复</button>
+                <input type="file" id="backupFile" accept=".json,application/json" hidden>
+            </div>
+            <p>备份包含库存和最近 50 条记录。请将文件保存在浏览器之外。</p>
+            <form id="connect">
+                <label for="endpoint">你的 Cloudflare Worker 地址</label>
+                <input id="endpoint" type="url" placeholder="https://名称.子域名.workers.dev" required>
+                <label for="syncKey">私人同步密钥</label>
+                <input id="syncKey" type="password" minlength="32" autocomplete="current-password" required>
+                <label><input type="checkbox" id="remember"> 在这台私人设备上记住密钥</label>
+                <div class="sync-tools">
+                    <button type="submit" id="syncNow">连接并同步</button>
+                    <button type="button" id="disconnect" hidden>断开连接</button>
+                </div>
+            </form>
+            <p id="syncNote">首次连接前请先导出备份。清除浏览器数据后，用相同的地址和密钥即可取回云端记录。</p>
+            <div class="sync-tools" id="conflict" hidden>
+                <button id="useRemote">取回云端</button>
+                <button id="useLocal">上传本机</button>
+            </div>
+            <a href="https://github.com/skykumoko/milk-manager#数据存储" target="_blank" rel="noopener noreferrer">如何配置我的数据库？</a>
+        </details>
 
         <!-- 牛奶图标 -->
         <div class="milk-visual" id="milkDisplay">
@@ -99,6 +126,6 @@
         <button class="reset-btn" id="resetBtn">🗑️ 重置所有数据</button>
     </div>
 
-    <script src="script.js" defer></script>
+    <script type="module" src="script.js?v=4"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// file: script.js
+import { initSync } from './sync.mjs';
 const MilkManager = (() => {
     const config = {
         containerId: '#milkManager',
@@ -18,7 +18,6 @@ const MilkManager = (() => {
             manualConfirmBtn: '#manualConfirmBtn',
             manualCancelBtn: '#manualCancelBtn'
         },
-        storageKey: 'milkData_v3',
         progressScale: 16,
         visualRows: 2,
         baseFontSize: 26,
@@ -33,6 +32,7 @@ const MilkManager = (() => {
 
     const dom = {};
     let baseItemSize = null;
+    let sync;
 
     const init = () => {
         try {
@@ -55,28 +55,22 @@ const MilkManager = (() => {
             baseItemSize = measureBaseItemSize();
             dom.display.style.height = `${baseItemSize.height * config.visualRows + config.gridGap * (config.visualRows - 1)}px`;
 
-            loadData();
+            resetSystem();
+            sync = initSync(() => state, data => {
+                state = data;
+                render();
+            });
+            if (!sync) {
+                dom.counter.textContent = '当前余量未知';
+                dom.display.replaceChildren();
+                dom.container.querySelectorAll('.control-section, #resetBtn').forEach(el => el.remove());
+                return;
+            }
             bindEvents();
             render();
         } catch (error) {
             showError('系统初始化失败，请刷新页面');
             console.error('初始化错误:', error);
-        }
-    };
-
-    const loadData = () => {
-        try {
-            const saved = localStorage.getItem(config.storageKey);
-            if (saved) {
-                const data = JSON.parse(saved);
-                state.stock = data.stock || resetStock();
-                state.history = data.history || [];
-            } else {
-                resetSystem();
-            }
-        } catch (e) {
-            console.warn('加载数据失败，重置系统');
-            resetSystem();
         }
     };
 
@@ -92,7 +86,7 @@ const MilkManager = (() => {
     const bindEvents = () => {
         dom.container.addEventListener('click', (e) => {
             const btn = e.target.closest('button');
-            if (!btn) return;
+            if (!btn || btn.closest('#sync')) return;
 
             if (btn.classList.contains('add-btn')) {
                 handleAdd(parseInt(btn.dataset.amount, 10));
@@ -159,7 +153,7 @@ const MilkManager = (() => {
     };
 
     const handleReset = () => {
-        const confirmed = confirm('确定要清空所有数据吗？记录和库存都会归零，此操作无法撤销。');
+        const confirmed = confirm('确定要清空库存和记录吗？启用同步后，云端也会清空。此操作无法撤销。');
         if (!confirmed) return;
         state = { stock: [], history: [] };
         saveAndRender();
@@ -177,6 +171,7 @@ const MilkManager = (() => {
     };
 
     const handleAdd = (amount) => {
+        if (state.stock.length + amount > 10000) return alert('库存最多 10000 包');
         state.stock.push(...Array(amount).fill('🥛'));
         recordHistory('add', amount);
         saveAndRender();
@@ -241,6 +236,7 @@ const MilkManager = (() => {
         }
 
         if (type === 'add') {
+            if (state.stock.length + amount > 10000) return alert('库存最多 10000 包');
             state.stock.push(...Array(amount).fill('🥛'));
         } else {
             state.stock.splice(0, amount);
@@ -279,7 +275,8 @@ const MilkManager = (() => {
     };
 
     const saveAndRender = () => {
-        saveData();
+        state.history = state.history.slice(-50);
+        sync.save();
         render();
     };
 
@@ -306,7 +303,7 @@ const MilkManager = (() => {
             ${recentHistory.map(record => `
                 <div class="record-item ${record.type}">
                     ${record.type === 'add' ? '🛒' : '🥤'}
-                    <span class="timestamp">${record.time}</span>
+                    <span class="timestamp"></span>
                     <span class="${record.type}-text">
                         ${record.type === 'add' ? '补货' : '喝掉'} ${record.amount} 包
                     </span>
@@ -314,19 +311,12 @@ const MilkManager = (() => {
             `).join('') || '<div class="empty">~ 暂无记录 ~</div>'}
         `;
 
+        dom.history.querySelectorAll('.timestamp').forEach((node, i) => {
+            node.textContent = recentHistory[i].time;
+        });
+
         // 更新撤销按钮状态
         dom.undoBtn.disabled = state.history.length === 0;
-    };
-
-    const saveData = () => {
-        try {
-            localStorage.setItem(config.storageKey, JSON.stringify({
-                stock: state.stock,
-                history: state.history.slice(-50)
-            }));
-        } catch (e) {
-            console.error('保存失败:', e);
-        }
     };
 
     const showError = (msg) => {
@@ -342,4 +332,4 @@ const MilkManager = (() => {
 })();
 
 // 启动系统
-document.addEventListener('DOMContentLoaded', MilkManager.init);
+MilkManager.init();
