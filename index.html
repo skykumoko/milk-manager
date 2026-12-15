@@ -34,22 +34,22 @@
             </div>
             <p>备份包含库存和最近 50 条记录。请将文件保存在浏览器之外。</p>
             <form id="connect">
-                <label for="endpoint">你的 Cloudflare Worker 地址</label>
-                <input id="endpoint" type="url" placeholder="https://名称.子域名.workers.dev" required>
+                <label for="endpoint">数据库地址（已填好）</label>
+                <input id="endpoint" type="url" value="https://milk-manager-api.yolandaasam.workers.dev" placeholder="https://名称.子域名.workers.dev" required>
                 <label for="syncKey">私人同步密钥</label>
                 <input id="syncKey" type="password" minlength="32" autocomplete="current-password" required>
-                <label><input type="checkbox" id="remember"> 在这台私人设备上记住密钥</label>
+                <label><input type="checkbox" id="remember"> 在这台私人设备上记住密钥，自动同步</label>
                 <div class="sync-tools">
                     <button type="submit" id="syncNow">连接并同步</button>
                     <button type="button" id="disconnect" hidden>断开连接</button>
                 </div>
             </form>
-            <p id="syncNote">首次连接前请先导出备份。清除浏览器数据后，用相同的地址和密钥即可取回云端记录。</p>
+            <p id="syncNote">请先导出备份，再输入同步密钥。清除浏览器数据后，用同一密钥即可取回已同步的记录。</p>
             <div class="sync-tools" id="conflict" hidden>
                 <button id="useRemote">取回云端</button>
                 <button id="useLocal">上传本机</button>
             </div>
-            <a href="https://github.com/skykumoko/milk-manager#数据存储" target="_blank" rel="noopener noreferrer">如何配置我的数据库？</a>
+            <a href="https://github.com/skykumoko/milk-manager#数据存储" target="_blank" rel="noopener noreferrer">如何同步和恢复记录？</a>
         </details>
 
         <!-- 牛奶图标 -->
