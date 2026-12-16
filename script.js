@@ -1,6 +1,6 @@
 import { initSync } from './sync.mjs?v=5';
 import { decode, encode, daysLeft, displayTime, timestamp, record, undo } from './inventory.mjs?v=5';
-import { showCalendar, showClock } from './pickers.mjs?v=6';
+import { showCalendar, showClock } from './pickers.mjs?v=7';
 
 const app = document.querySelector('#inventory');
 const sheet = document.querySelector('#sheet');

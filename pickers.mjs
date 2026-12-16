@@ -45,10 +45,10 @@ export function showCalendar(title, tone, value, onPick, expiry = false) {
                     ${i === 0 ? 'style="grid-column:' + (start + 1) + '"' : ''}>${i + 1}</button>`;
             }).join('')}
         </div>
-        <div class="row shortcuts">
-            ${expiry ? '<button data-date="">清除日期</button>' : ''}
+        ${expiry ? `<div class="row shortcuts">
+            <button data-date="">清除日期</button>
             <button data-date="${current}">今天</button>
-        </div>`;
+        </div>` : ''}`;
     }
 
     host.onclick = event => {
