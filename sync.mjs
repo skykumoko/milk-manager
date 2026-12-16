@@ -1,9 +1,12 @@
-import { validData } from './backend/data.mjs';
+import { snapshot, validData } from './backend/data.mjs?v=5';
 
 const storageKey = 'milkData_v3';
 const credentialsKey = 'milkSync_v1';
 const byId = id => document.getElementById(id);
-const snapshot = data => ({ stock: data.stock, history: data.history });
+function summary(data) {
+    const { stock, history, milkExpiry, cookie } = snapshot(data);
+    return `牛奶 ${stock.length} 包（${milkExpiry || '未填日期'}），早餐饼 ${cookie.qty} 包（${cookie.expiry || '未填日期'}），共 ${history.length + cookie.history.length} 条记录`;
+}
 const sameData = (a, b) => JSON.stringify(snapshot(a)) === JSON.stringify(snapshot(b));
 
 async function request({ url, key }, update) {
@@ -25,7 +28,9 @@ async function request({ url, key }, update) {
 }
 
 export function initSync(read, replace) {
-    const panel = byId('sync');
+    function showPanel() {
+        location.hash = 'sync';
+    }
     const status = byId('syncStatus');
     const note = byId('syncNote');
     const form = byId('connect');
@@ -46,6 +51,7 @@ export function initSync(read, replace) {
 
     function report(message) {
         status.textContent = localFailed ? '本机保存失败，请导出' : message;
+        byId('homeSyncStatus').textContent = status.textContent;
     }
 
     function persist() {
@@ -55,7 +61,7 @@ export function initSync(read, replace) {
             if (localStorage.getItem(storageKey) !== lastSaved) {
                 localFailed = true;
                 note.textContent = '其他标签页修改了本机数据。请导出本页备份，再刷新核对。';
-                panel.open = true;
+                showPanel();
                 return;
             }
             localStorage.setItem(storageKey, serialized);
@@ -63,6 +69,8 @@ export function initSync(read, replace) {
             localFailed = false;
         } catch {
             localFailed = true;
+            note.textContent = '无法写入浏览器存储。请先导出本页备份，再检查存储权限和剩余空间。';
+            showPanel();
         }
     }
 
@@ -95,8 +103,9 @@ export function initSync(read, replace) {
         hasData = true;
         base = { url: account.url, version: remote.version, dirty: false };
         persist();
+        if (localFailed) return report();
         report('已同步');
-        note.textContent = '库存和最近 50 条记录已保存到你的数据库。请另存地址和密钥，以便换设备时恢复。';
+        note.textContent = '两种库存、到期日和各自最近 50 条记录已保存到你的数据库。请另存地址和密钥，以便换设备时恢复。';
     }
 
     async function sync(auth, overwriteVersion) {
@@ -120,14 +129,13 @@ export function initSync(read, replace) {
                     if (!known || remote.version !== base.version) {
                         pendingChoice = remote;
                         conflict.hidden = false;
-                        panel.open = true;
+                        showPanel();
                         report('请核对两份记录');
-                        note.textContent = '云端有 ' + remote.data.stock.length + ' 包、' +
-                            remote.data.history.length + ' 条记录，与本机不同。请先导出本机备份，再选择保留哪一份。';
+                        note.textContent = '云端：' + summary(remote.data) + '。本机：' + summary(read()) +
+                            '。请先导出本机备份，再选择保留哪一份。';
                         return;
                     }
-                } else if (!confirm('云端目前为空。确认将本机的 ' + read().stock.length +
-                    ' 包和 ' + read().history.length + ' 条记录保存到云端吗？')) {
+                } else if (!confirm('云端目前为空。确认将本机数据保存到云端吗？' + summary(read()))) {
                     report('尚未上传');
                     return;
                 }
@@ -211,8 +219,9 @@ export function initSync(read, replace) {
             if (backup.size > 256000) throw new Error();
             const data = JSON.parse(await backup.text());
             if (!validData(data)) throw new Error();
-            if (!confirm('恢复为 ' + data.stock.length + ' 包和 ' + data.history.length +
-                ' 条记录？这会替换本机数据，连接后也会同步到云端。')) return;
+            const warning = data.cookie === undefined ? '旧备份不含早餐饼，恢复后早餐饼将清空。' : '';
+            if (!confirm('恢复为' + summary(data) + '？' + warning +
+                '这会替换两种库存、到期日和记录，连接后也会同步到云端。')) return;
             replace(snapshot(data));
             save();
         } catch {
@@ -231,8 +240,8 @@ export function initSync(read, replace) {
         }
     } catch {
         unreadable = true;
-        panel.open = true;
-        status.textContent = '无法读取本机记录';
+        showPanel();
+        report('无法读取本机记录');
         note.textContent = '为保护旧记录，已暂停编辑。请导出原始数据，检查浏览器存储权限。';
         byId('exportData').disabled = !lastSaved;
         byId('importData').disabled = true;

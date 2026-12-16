@@ -4,128 +4,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>牛奶管家</title>
-    <link rel="stylesheet" href="style.css?v=4">
+    <title>早餐库存管家</title>
+    <link rel="stylesheet" href="style.css?v=5">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥛</text></svg>">
 </head>
 <body>
-    <div id="milkManager">
-        <!-- 标题 -->
-        <div class="title-box">
-            <span class="deco">🌸</span>
-            <h1>牛奶库存管理</h1>
-            <span class="deco">🌸</span>
-        </div>
-
-        <!-- 统计 -->
-        <div class="stats">
-            <div class="milk-count" id="milkCounter">🥛 当前余量：3包</div>
-            <div class="progress-track">
-                <div class="progress-fill" id="milkProgress"></div>
-            </div>
-        </div>
-
-        <details class="sync" id="sync">
-            <summary><span>同步与备份</span><span id="syncStatus" role="status">仅保存在本机</span></summary>
-            <div class="sync-tools">
-                <button type="button" id="exportData">导出备份</button>
-                <button type="button" id="importData">从备份恢复</button>
-                <input type="file" id="backupFile" accept=".json,application/json" hidden>
-            </div>
-            <p>备份包含库存和最近 50 条记录。请将文件保存在浏览器之外。</p>
-            <form id="connect">
-                <label for="endpoint">数据库地址（已填好）</label>
-                <input id="endpoint" type="url" value="https://milk-manager-api.yolandaasam.workers.dev" placeholder="https://名称.子域名.workers.dev" required>
-                <label for="syncKey">私人同步密钥</label>
-                <input id="syncKey" type="password" minlength="32" autocomplete="current-password" required>
-                <label><input type="checkbox" id="remember"> 在这台私人设备上记住密钥，自动同步</label>
-                <div class="sync-tools">
-                    <button type="submit" id="syncNow">连接并同步</button>
-                    <button type="button" id="disconnect" hidden>断开连接</button>
+    <main id="milkManager">
+        <div id="inventory"></div>
+        <a href="#sync" class="card row cloud" id="syncEntry">
+            <span class="cloudIcon">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+                    <path d="M7 18H6a4 4 0 0 1-.5-8A7 7 0 0 1 19 9a4.6 4.6 0 0 1 0 9h-2 M12 21V11m-4 4 4-4 4 4"/>
+                </svg>
+            </span>
+            <strong class="stretch">同步与备份</strong>
+            <span id="homeSyncStatus" role="status">仅保存在本机</span>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <div id="feedback" role="status" hidden></div>
+        <div id="syncPanel" hidden>
+            <section class="card">
+                <h2>本机备份</h2>
+                <p id="summary"></p>
+                <p>备份包含两种库存、到期日和各自最近 50 条记录。请将文件另存到浏览器之外。</p>
+                <div class="row">
+                    <button class="action" id="exportData">导出备份</button>
+                    <button class="action" id="importData">从备份恢复</button>
+                    <input type="file" id="backupFile" accept=".json,application/json" hidden>
                 </div>
-            </form>
-            <p id="syncNote">请先导出备份，再输入同步密钥。清除浏览器数据后，用同一密钥即可取回已同步的记录。</p>
-            <div class="sync-tools" id="conflict" hidden>
-                <button id="useRemote">取回云端</button>
-                <button id="useLocal">上传本机</button>
-            </div>
-            <a href="https://github.com/skykumoko/milk-manager#数据存储" target="_blank" rel="noopener noreferrer">如何同步和恢复记录？</a>
-        </details>
-
-        <!-- 牛奶图标 -->
-        <div class="milk-visual" id="milkDisplay">
-            <div class="milk-item">🥛</div>
-            <div class="milk-item">🥛</div>
-            <div class="milk-item">🥛</div>
-        </div>
-
-        <!-- 操作区 -->
-        <div class="control-section">
-            <!-- 补货 -->
-            <div class="btn-row">
-                <span class="group-label">➕ 补货</span>
-                <div class="btn-group">
-                    <button class="action-btn add-btn" data-amount="10">🛒 10包</button>
-                    <button class="action-btn add-btn" data-amount="12">🛒 12包</button>
-                    <button class="action-btn add-btn" data-amount="16">🚚 16包</button>
-                </div>
-            </div>
-            <div class="btn-row">
-                <span class="group-label">✏️ 自定义</span>
-                <div class="custom-input-group">
-                    <input type="number" id="customAmount" min="1" max="99" inputmode="numeric" placeholder="数量">
-                    <button class="action-btn custom-btn" id="customAddBtn">确定补货</button>
-                </div>
-            </div>
-
-            <!-- 消耗 -->
-            <div class="btn-row">
-                <span class="group-label">➖ 消耗</span>
-                <div class="btn-group">
-                    <button class="action-btn remove-btn" data-amount="1">🥛 1包</button>
-                    <button class="action-btn remove-btn" data-amount="2">🥛 2包</button>
-                </div>
-            </div>
-
-            <!-- 撤销 -->
-            <button class="undo-btn" id="undoBtn">⏪ 撤销上一步</button>
-
-            <!-- 手动添加记录 -->
-            <button class="manual-btn" id="manualBtn">📝 手动添加记录</button>
-            <div class="manual-panel" id="manualPanel">
-                <div class="manual-row">
-                    <label class="manual-label">日期</label>
-                    <input type="date" id="manualDate" class="manual-input">
-                </div>
-                <div class="manual-row">
-                    <label class="manual-label">时间</label>
-                    <input type="time" id="manualTime" class="manual-input">
-                </div>
-                <div class="manual-row">
-                    <label class="manual-label">类型</label>
-                    <div class="manual-type-group">
-                        <button class="manual-type-btn active" data-type="drink" id="manualTypeDrink">🥤 消耗</button>
-                        <button class="manual-type-btn" data-type="add" id="manualTypeAdd">🛒 补货</button>
+            </section>
+            <section class="card">
+                <div class="row"><h2 class="stretch">云端同步</h2><span id="syncStatus" role="status">仅保存在本机</span></div>
+                <form id="connect">
+                    <label for="endpoint">数据库地址（已填好）</label>
+                    <input id="endpoint" type="url" value="https://milk-manager-api.yolandaasam.workers.dev" placeholder="https://名称.子域名.workers.dev" required>
+                    <label for="syncKey">私人同步密钥</label>
+                    <input id="syncKey" type="password" minlength="32" autocomplete="current-password" required>
+                    <label><input type="checkbox" id="remember"> 在这台私人设备上记住密钥，自动同步</label>
+                    <div class="sync-tools">
+                        <button type="submit" id="syncNow">连接并同步</button>
+                        <button type="button" id="disconnect" hidden>断开连接</button>
                     </div>
+                </form>
+                <p id="syncNote">请先导出备份，再输入同步密钥。清除浏览器数据后，用同一密钥即可取回已同步的记录。</p>
+                <div class="sync-tools" id="conflict" hidden>
+                    <button id="useRemote">取回云端</button>
+                    <button id="useLocal">上传本机</button>
                 </div>
-                <div class="manual-row">
-                    <label class="manual-label">数量</label>
-                    <input type="number" id="manualAmount" min="1" max="99" inputmode="numeric" placeholder="包" class="manual-input manual-amount">
-                </div>
-                <div class="manual-actions">
-                    <button class="manual-cancel-btn" id="manualCancelBtn">取消</button>
-                    <button class="manual-confirm-btn" id="manualConfirmBtn">确认添加</button>
-                </div>
-            </div>
+                <a href="https://github.com/skykumoko/milk-manager#数据存储" target="_blank" rel="noopener noreferrer">如何同步和恢复记录？</a>
+            </section>
         </div>
-
-        <!-- 操作记录 -->
-        <div class="history" id="historyLog"></div>
-
-        <!-- 重置 -->
-        <button class="reset-btn" id="resetBtn">🗑️ 重置所有数据</button>
-    </div>
-
-    <script type="module" src="script.js?v=4"></script>
+    </main>
+    <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+    <dialog id="picker" aria-labelledby="picker-title"></dialog>
+    <script type="module" src="script.js?v=5"></script>
 </body>
 </html>

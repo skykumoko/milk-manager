@@ -62,3 +62,16 @@ test('invalid payloads leave existing records untouched', async () => {
     }
     assert.deepEqual(await (await call('GET')).json(), { version: 1, data });
 });
+
+test('upgrade stored milk to both foods, reject invalid writes and reset just one food', async () => {
+    const call = setup();
+    await call('PUT', { version: 0, data });
+    const updated = { ...data, milkExpiry: '2028-02-29',
+        cookie: { qty: 9, expiry: '2028-03-20', history: [{ type: 'add', amount: 9, time: '2026-12-16 09:00:00' }] } };
+    assert.equal((await call('PUT', { version: 1, data: updated })).status, 200);
+    assert.equal((await call('PUT', { version: 2, data: { ...updated, cookie: null } })).status, 400);
+    assert.deepEqual((await (await call('GET')).json()).data, updated);
+    const reset = { ...updated, stock: [], history: [], milkExpiry: '' };
+    assert.equal((await call('PUT', { version: 2, data: reset })).status, 200);
+    assert.deepEqual((await (await call('GET')).json()).data, reset);
+});
