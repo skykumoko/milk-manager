@@ -96,6 +96,11 @@ input:not([type=checkbox],[type=radio]) { display:block; min-width:0; width:100%
 .days button[aria-pressed=true] { color:white; background:var(--accent) }
 .shortcuts { margin-top:12px; padding-top:8px; border-top:1px solid var(--line); justify-content:space-between; color:var(--muted) }
 .shortcuts button:last-child { margin-left:auto; color:var(--accent); min-width:44px }
+.shortcuts button:only-child { margin-right:16px }
+@media (max-height:620px) {
+    .calendar .days button { min-height:36px }
+    .calendar .shortcuts { margin-top:6px; padding-top:4px }
+}
 @media(max-width:365px) {
     dialog { padding-inline:12px }
     .expiry { gap:5px }

@@ -13,10 +13,17 @@ function openPicker(title, tone, content, explicitClose = false) {
     picker.showModal();
 }
 
-// 到期日即时写入并保留弹窗，补录日期选中后回到原表单。
+// 到期日即时写入并保留弹窗，补录日期只在确认后回填到原表单。
 export function showCalendar(title, tone, value, onPick, expiry = false) {
-    openPicker(title, tone, '<div class="calendar"></div>', expiry);
+    const confirmButton = expiry ? '' : '<button class="primary">确定</button>';
+    openPicker(title, tone, '<div class="calendar"></div>' + confirmButton, expiry);
     const host = picker.querySelector('.calendar');
+    if (!expiry) {
+        picker.querySelector('.primary').onclick = () => {
+            onPick(value);
+            picker.close();
+        };
+    }
     let [year, month] = (value || today()).split('-').map(Number);
 
     function draw() {
@@ -53,8 +60,7 @@ export function showCalendar(title, tone, value, onPick, expiry = false) {
             year = target.getFullYear();
             month = target.getMonth() + 1;
         } else {
-            if (value !== date) onPick(date);
-            if (!expiry) return picker.close();
+            if (expiry && value !== date) onPick(date);
             value = date;
             if (date) [year, month] = date.split('-').map(Number);
         }
