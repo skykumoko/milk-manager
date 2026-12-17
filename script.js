@@ -98,6 +98,9 @@ function stockIcons(id, qty) {
 
 function details(id) {
     const item = items[id];
+    const restock = id === 1
+        ? [1, 2].map(boxes => ({ packs: boxes * 6, boxes }))
+        : [10, 12, 16].map(packs => ({ packs }));
     const expired = daysLeft(item) < 0;
     const logs = item.history.slice(-5).reverse();
     return header(names[id] + '库存') + `<div class="tone${id}">
@@ -109,8 +112,10 @@ function details(id) {
             ${meter(item.qty)}
         </section>
         <section class="card actions">
-            <div class="row"><span>补货</span>${[10,12,16].map(q =>
-                `<button data-add="${q}">${q} 包</button>`).join('')}</div>
+            <div class="row"><span>补货</span>${restock.map(({ packs, boxes }) => {
+                const label = boxes ? `${boxes}盒（${packs}包）` : `${packs} 包`;
+                return `<button data-add="${packs}">${label}</button>`;
+            }).join('')}</div>
             <div class="row"><span>消耗</span>${[1,2].map(q =>
                 `<button data-id="${id}" data-use="${q}" ${expired || item.qty < q ? 'disabled' : ''}>${q}包</button>`).join('')}</div>
             <div class="row tools">
