@@ -2,31 +2,37 @@ import { pad, today } from './inventory.mjs?v=5';
 
 const picker = document.querySelector('#picker');
 
-function openPicker(title, tone, content, explicitClose = false) {
+function openPicker(title, tone, content, clearable = false) {
     picker.className = tone;
     picker.innerHTML = `<div class="row">
         <h2 id="picker-title" class="stretch">${title}</h2>
+        ${clearable ? '<button class="clear-date">清除日期</button>' : ''}
         <button class="close" aria-label="关闭">×</button>
     </div>${content}`;
     picker.querySelector('.close').onclick = () => picker.close();
-    picker.oncancel = explicitClose ? event => event.preventDefault() : null;
     picker.showModal();
 }
 
-// 到期日即时写入并保留弹窗，补录日期只在确认后回填到原表单。
-export function showCalendar(title, tone, value, onPick, expiry = false) {
-    const confirmButton = expiry ? '' : '<button class="primary">确定</button>';
-    openPicker(title, tone, '<div class="calendar"></div>' + confirmButton, expiry);
+// 两种日历都先暂存选择，只有点「确定」才写回。
+export function showCalendar(title, tone, value, onPick, clearable = false) {
+    openPicker(title, tone, '<div class="calendar"></div><button class="primary">确定</button>', clearable);
     const host = picker.querySelector('.calendar');
-    if (!expiry) {
-        picker.querySelector('.primary').onclick = () => {
-            onPick(value);
-            picker.close();
+    const clear = picker.querySelector('.clear-date');
+    let selected = value;
+    if (clear) {
+        clear.onclick = () => {
+            selected = '';
+            draw();
         };
     }
+    picker.querySelector('.primary').onclick = () => {
+        if (selected !== value) onPick(selected);
+        picker.close();
+    };
     let [year, month] = (value || today()).split('-').map(Number);
 
     function draw() {
+        if (clear) clear.disabled = !selected;
         const start = (new Date(year, month - 1, 1).getDay() + 6) % 7;
         const length = new Date(year, month, 0).getDate();
         const current = today();
@@ -40,15 +46,11 @@ export function showCalendar(title, tone, value, onPick, expiry = false) {
             ${Array.from('一二三四五六日', d => `<span>${d}</span>`).join('')}
             ${Array.from({ length }, (_, i) => {
                 const date = prefix + pad(i + 1);
-                return `<button data-date="${date}" aria-label="${date}" aria-pressed="${date === value}"
+                return `<button data-date="${date}" aria-label="${date}" aria-pressed="${date === selected}"
                     ${date === current ? 'aria-current="date"' : ''}
                     ${i === 0 ? 'style="grid-column:' + (start + 1) + '"' : ''}>${i + 1}</button>`;
             }).join('')}
-        </div>
-        ${expiry ? `<div class="row shortcuts">
-            <button data-date="">清除日期</button>
-            <button data-date="${current}">今天</button>
-        </div>` : ''}`;
+        </div>`;
     }
 
     host.onclick = event => {
@@ -60,9 +62,7 @@ export function showCalendar(title, tone, value, onPick, expiry = false) {
             year = target.getFullYear();
             month = target.getMonth() + 1;
         } else {
-            if (expiry && value !== date) onPick(date);
-            value = date;
-            if (date) [year, month] = date.split('-').map(Number);
+            selected = date;
         }
         draw();
     };
